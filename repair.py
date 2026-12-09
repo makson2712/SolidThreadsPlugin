@@ -1,8 +1,9 @@
-"""Checks 3MF meshes and repairs them with Windows' 3D printing repair.
+"""Проверяет меши 3MF и восстанавливает их с помощью встроенного в Windows средства 3D-печати.
 
-Windows' repair (Windows.Graphics.Printing3D, the one 3D Builder and the
-slicers' "fix model" use) is reached through winrepair.ps1 in Windows
-PowerShell 5.1, which every Windows 10/11 has. Pure standard library.
+Средство восстановления Windows (Windows.Graphics.Printing3D — то же, что
+используют 3D Builder и слайсеры в режиме «исправить модель») вызывается через
+winrepair.ps1 в Windows PowerShell 5.1, который есть в каждой Windows 10/11.
+Используется только стандартная библиотека.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ def here() -> str:
 
 
 def read_3mf(path: str) -> list[tuple[list, list]]:
-    """[(vertices, triangles)] for each mesh object in a 3MF file."""
+    """[(vertices, triangles)] для каждого объекта-меша в файле 3MF."""
     meshes = []
     with zipfile.ZipFile(path) as z:
         models = [n for n in z.namelist() if n.lower().endswith(".model")]
@@ -39,9 +40,9 @@ def read_3mf(path: str) -> list[tuple[list, list]]:
 
 
 def check_mesh(vertices, triangles, tol=1e-5) -> dict:
-    """Counts what slicers complain about: degenerate triangles, open edges
-    (holes), edges shared by more than two triangles, and triangles facing
-    the wrong way compared with their neighbours."""
+    """Подсчитывает то, на что жалуются слайсеры: вырожденные треугольники, открытые рёбра
+    (дыры), рёбра, разделяемые более чем двумя треугольниками, и треугольники, обращённые
+    в неправильную сторону по сравнению с соседями."""
     key = lambda p: tuple(round(c / tol) for c in p)
     ids, remap = {}, []
     for p in vertices:
@@ -76,25 +77,25 @@ def check_3mf(path: str) -> dict:
 
 
 def windows_repair(src: str, dst: str, timeout: float = 600) -> dict:
-    """Repair `src` (3MF) into `dst` (3MF) with Windows' repair."""
+    """Восстанавливает `src` (3MF) в `dst` (3MF) средством восстановления Windows."""
     if sys.platform != "win32":
-        raise RuntimeError("Windows' model repair is only on Windows.")
+        raise RuntimeError("Восстановление моделей Windows доступно только в Windows.")
     script = os.path.join(here(), "winrepair.ps1")
     ps = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"),
                       r"System32\WindowsPowerShell\v1.0\powershell.exe")
     res = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                           "-File", script, "-In", src, "-Out", dst],
                          capture_output=True, text=True, timeout=timeout,
-                         creationflags=0x08000000)  # no console window
+                         creationflags=0x08000000)  # без окна консоли
     line = next((l for l in reversed(res.stdout.splitlines()) if l.startswith("{")), None)
     if res.returncode != 0 or not line or not os.path.isfile(dst):
         err = (res.stderr or res.stdout).strip().splitlines()
-        raise RuntimeError("Windows repair failed: " + (err[0] if err else "no output"))
+        raise RuntimeError("Восстановление Windows не удалось: " + (err[0] if err else "нет вывода"))
     return json.loads(line)
 
 
 def repair_file(src: str, dst: str) -> dict:
-    """Repair a 3MF and report the problems found before and after."""
+    """Восстанавливает 3MF и сообщает о проблемах, найденных до и после."""
     before = check_3mf(src)
     info = windows_repair(src, dst)
     after = check_3mf(dst)
