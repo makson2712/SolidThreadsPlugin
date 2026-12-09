@@ -1,6 +1,6 @@
-"""Light and dark looks for the generator's window, following SolidCraft.
+"""Светлый и тёмный вид окна генератора, в стиле SolidCraft.
 
-The palette `PAL` is filled in by `apply()`; widgets read their colours from it.
+Палитра `PAL` заполняется функцией `apply()`; виджеты берут цвета из неё.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import sys
 import tkinter as tk
 from tkinter import ttk
 
-# Close to SolidCraft's own dark theme (panels, fields, accent blue).
+# Близко к собственной тёмной теме SolidCraft (панели, поля, акцентный синий).
 DARK = {
     "dark": True,
     "bg": "#24272e", "panel": "#2b2f37", "field": "#1b1d22", "fg": "#e4e7eb",
@@ -33,11 +33,11 @@ PAL: dict = dict(LIGHT)
 
 
 def solidcraft_is_dark() -> bool | None:
-    """SolidCraft's theme, read from the running app (None if it isn't running)."""
+    """Тема SolidCraft, прочитанная из запущенного приложения (None, если оно не запущено)."""
     try:
         import sc_live
         with sc_live.Client(timeout=5) as c:
-            prefs = c.call("ui.prefs", {}) or {}  # no settings given: reads only
+            prefs = c.call("ui.prefs", {}) or {}  # без настроек: только чтение
         dark = prefs.get("dark")
         return bool(dark) if dark is not None else None
     except Exception:
@@ -69,7 +69,7 @@ def _dark_title_bar(root: tk.Tk, dark: bool):
         root.update_idletasks()
         hwnd = ctypes.windll.user32.GetParent(root.winfo_id())
         value = ctypes.c_int(1 if dark else 0)
-        for attr in (20, 19):  # DWMWA_USE_IMMERSIVE_DARK_MODE (newer, older Windows 10)
+        for attr in (20, 19):  # DWMWA_USE_IMMERSIVE_DARK_MODE (новее, старее Windows 10)
             if ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(value),
                                                          ctypes.sizeof(value)) == 0:
                 break
@@ -78,7 +78,7 @@ def _dark_title_bar(root: tk.Tk, dark: bool):
 
 
 def apply(root: tk.Tk, dark: bool | None = None) -> dict:
-    """Style the window light or dark (default: as SolidCraft, else as Windows)."""
+    """Оформляет окно в светлом или тёмном стиле (по умолчанию: как SolidCraft, иначе как Windows)."""
     if dark is None:
         dark = detect()
     PAL.clear()
@@ -139,7 +139,7 @@ def apply(root: tk.Tk, dark: bool | None = None) -> dict:
     style.map("TNotebook.Tab", background=[("selected", p["bg"])],
               foreground=[("selected", p["fg"])], lightcolor=[("selected", p["bg"])])
     style.configure("Vertical.TScrollbar", background=p["panel"], arrowcolor=p["fg"])
-    # the drop-down lists of comboboxes are plain Tk listboxes
+    # выпадающие списки combobox — это обычные listbox Tk
     root.option_add("*TCombobox*Listbox.background", p["field"])
     root.option_add("*TCombobox*Listbox.foreground", p["fg"])
     root.option_add("*TCombobox*Listbox.selectBackground", p["accent"])
