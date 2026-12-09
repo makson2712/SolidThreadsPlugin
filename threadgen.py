@@ -458,4 +458,329 @@ def _annulus(mesh: Mesh, inner, outer, up: bool):
     n = len(inner)
     for j in range(n):
         i0, i1 = inner[j], inner[(j + 1) % n]
-        o0, o1 = outer[j], outer[(j + 1) % n
+        o0, o1 = outer[j], outer[(j + 1) % n]
+        if up:
+            mesh.quad(i0, o0, o1, i1)
+        else:
+            mesh.quad(i0, i1, o1, o0)
+
+
+def build_external(spec: ThreadSpec, head: bool, chamfer_bottom: bool,
+                   chamfer_top: bool, side: str = "external") -> Mesh:
+    """Резьбовой стержень от z=0 до z=length, необязательно с головкой ниже z=0."""
+    prof = Profile(spec, side)
+    surf = _ThreadSurface(spec, prof)
+    edge, rpp = QUALITY[spec.quality]
+    n = _segments(spec, spec.diameter / 2)
+    thetas = [2 * math.pi * j / n for j in range(n)]
+    L = spec.length
+    shank = min(spec.shank, L) if head else 0.0
+    ch = spec.chamfer
+    r_out = prof.r_max
+    r_core = prof.r_min
+
+    def radius(t, z):
+        if z < shank - 1e-9:
+            return r_out
+        r = surf.r(t, z)
+        if chamfer_bottom and not head:
+            r = min(r, r_out - ch + z)
+        if chamfer_top:
+            r = min(r, r_out - ch + (L - z))
+        return max(r, min(r_core, 0.3 * r_out) * 0.5)
+
+    zs = _z_rows(0.0, L, spec.pitch, rpp, extra=(shank,) if shank > 0 else ())
+    mesh = Mesh()
+    rings = [_ring(mesh, thetas, z, [radius(t, z) for t in thetas]) for z in zs]
+    for lo, hi in zip(rings, rings[1:]):
+        _strip(mesh, lo, hi, outward=True)
+    _fan(mesh, rings[-1], L, up=True)
+
+    if not head:
+        _fan(mesh, rings[0], 0.0, up=False)
+        return mesh
+
+    # головка: призма от z=-head_height до 0, соединяется со стержнем при z=0
+    H = spec.head_height
+    size = spec.head_flats
+    shape = spec.head_shape
+    outline = [_polygon_radius(shape, size, t) for t in thetas]
+    top = _ring(mesh, thetas, 0.0, outline)
+    hc = min(0.6, H * 0.15)  # небольшая фаска на свободной грани головки
+    mid = _ring(mesh, thetas, -H + hc, outline)
+    bot = _ring(mesh, thetas, -H, [max(r - hc, r * 0.8) for r in outline])
+    _annulus(mesh, rings[0], top, up=True)
+    _strip(mesh, mid, top, outward=True)
+    _strip(mesh, bot, mid, outward=True)
+    _fan(mesh, bot, -H, up=False)
+    return mesh
+
+
+def build_nut(spec: ThreadSpec) -> Mesh:
+    prof = Profile(spec, "internal")
+    surf = _ThreadSurface(spec, prof)
+    edge, rpp = QUALITY[spec.quality]
+    n = _segments(spec, spec.nut_flats / 2)
+    thetas = [2 * math.pi * j / n for j in range(n)]
+    H = spec.nut_height
+    ch = spec.chamfer
+    r_in = prof.r_max  # отверстие по наружному диаметру резьбы
+    outline = [_polygon_radius(spec.nut_shape, spec.nut_flats, t) for t in thetas]
+    r_cap = min(outline) - 0.4
+    if r_in + ch >= r_cap:
+        raise ValueError("nut is too narrow for this thread: increase the nut width")
+
+    def radius(t, z):
+        r = surf.r(t, z)
+        # зенкованный вход с обеих сторон
+        r = max(r, r_in + ch - z, r_in + ch - (H - z))
+        return min(r, r_cap)
+
+    zs = _z_rows(0.0, H, spec.pitch, rpp)
+    mesh = Mesh()
+    bore = [_ring(mesh, thetas, z, [radius(t, z) for t in thetas]) for z in zs]
+    for lo, hi in zip(bore, bore[1:]):
+        _strip(mesh, lo, hi, outward=False)
+    ob = _ring(mesh, thetas, 0.0, outline)
+    ot = _ring(mesh, thetas, H, outline)
+    _strip(mesh, ob, ot, outward=True)
+    _annulus(mesh, bore[-1], ot, up=True)
+    _annulus(mesh, bore[0], ob, up=False)
+    return mesh
+
+
+def build_cutter(spec: ThreadSpec) -> Mesh:
+    """Пустое пространство внутренней резьбы: вычтите его, чтобы нарезать резьбу в отверстии."""
+    s = ThreadSpec(**asdict(spec))
+    return build_external(s, head=False, chamfer_bottom=False, chamfer_top=False,
+                          side="internal")
+
+
+def build(spec: ThreadSpec) -> list[tuple[str, Mesh]]:
+    """Возвращает [(label, mesh)] для запрошенной детали(ей)."""
+    s = spec.resolved()
+    if s.part == "bolt":
+        return [(s.label(), build_external(s, head=True, chamfer_bottom=False, chamfer_top=True))]
+    if s.part == "rod":
+        return [(s.label(), build_external(s, head=False, chamfer_bottom=True, chamfer_top=True))]
+    if s.part == "nut":
+        return [(s.label(), build_nut(s))]
+    if s.part == "cutter":
+        return [(s.label(), build_cutter(s))]
+    # пара: болт стоит на головке, гайка рядом
+    bolt = build_external(s, head=True, chamfer_bottom=False, chamfer_top=True)
+    nut = build_nut(s)
+    gap = max(s.head_flats, s.nut_flats) * 0.7 + 5
+    bolt_label = ThreadSpec(**{**asdict(s), "part": "bolt"}).label()
+    nut_label = ThreadSpec(**{**asdict(s), "part": "nut"}).label()
+    moved = Mesh()
+    moved.merge(bolt, dz=s.head_height)  # головка на столе построения
+    nut_m = Mesh()
+    nut_m.merge(nut, dx=gap * 2)
+    return [(bolt_label, moved), (nut_label, nut_m)]
+
+
+# --------------------------------------------------------------------------
+# Интеграция с SolidCraft
+# --------------------------------------------------------------------------
+
+def _settings_path() -> str:
+    base = os.environ.get("APPDATA") or os.path.expanduser("~")
+    return os.path.join(base, "SolidCraft Thread Generator", "settings.json")
+
+
+def load_settings() -> dict:
+    try:
+        with open(_settings_path(), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_settings(**values):
+    data = load_settings()
+    data.update(values)
+    path = _settings_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2)
+
+
+def documents_dir() -> str:
+    """Папка «Документы» пользователя с учётом перенаправления OneDrive в Windows."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            buf = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
+            # CSIDL_PERSONAL = 5
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:
+                return buf.value
+        except Exception:
+            pass
+    docs = os.path.join(os.path.expanduser("~"), "Documents")
+    return docs if os.path.isdir(docs) else os.path.expanduser("~")
+
+
+def find_solidcraft() -> dict[str, str | None]:
+    cands = []
+    for d in (os.environ.get("SOLIDCRAFT_HOME"), load_settings().get("solidcraft_home")):
+        if d:
+            cands.append(d)
+    for var in ("ProgramFiles", "ProgramW6432", "LOCALAPPDATA"):
+        base = os.environ.get(var)
+        if base:
+            cands.append(os.path.join(base, "SolidCraft"))
+            cands.append(os.path.join(base, "Programs", "SolidCraft"))
+    for d in cands:
+        cli = os.path.join(d, "solidcraft-cli.exe")
+        gui = os.path.join(d, "solidcraft.exe")
+        if os.path.isfile(cli):
+            return {"cli": cli, "gui": gui if os.path.isfile(gui) else None}
+    cli = shutil.which("solidcraft-cli")
+    return {"cli": cli, "gui": shutil.which("solidcraft")}
+
+
+def _run_cli(args: list[str], timeout=300) -> subprocess.CompletedProcess:
+    flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
+    return subprocess.run(args, capture_output=True, text=True, timeout=timeout,
+                          creationflags=flags, encoding="utf-8", errors="replace")
+
+
+def make_design(stl_paths: list[str], design_path: str) -> str:
+    """Создаёт проект .solidcraft с мешами. Возвращает путь."""
+    sc = find_solidcraft()
+    if not sc["cli"]:
+        raise RuntimeError("SolidCraft not found: use 'Locate SolidCraft…' or set SOLIDCRAFT_HOME")
+    cmds = [{"command": "file.insert_mesh",
+             "params": {"path": os.path.abspath(p),
+                        "name": os.path.splitext(os.path.basename(p))[0]}}
+            for p in stl_paths]
+    fd, script = tempfile.mkstemp(suffix=".json", prefix="threadgen_")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump({"commands": cmds}, fh)
+    try:
+        res = _run_cli([sc["cli"], "run", script, "--save", design_path, "--quiet"])
+    finally:
+        os.unlink(script)
+    if res.returncode != 0 or not os.path.isfile(design_path):
+        raise RuntimeError((res.stderr or res.stdout).strip() or "solidcraft-cli failed")
+    return design_path
+
+
+def snapshot(design_path: str, png_path: str, width=480, height=400) -> str:
+    sc = find_solidcraft()
+    if not sc["cli"]:
+        raise RuntimeError("solidcraft-cli.exe not found")
+    res = _run_cli([sc["cli"], "snapshot", design_path, "--out", png_path,
+                    "--width", str(width), "--height", str(height),
+                    "--view", "iso", "--no-grid", "--no-axes"], timeout=120)
+    if res.returncode != 0 or not os.path.isfile(png_path):
+        raise RuntimeError((res.stderr or res.stdout).strip() or "snapshot failed")
+    return png_path
+
+
+def open_in_solidcraft(design_path: str):
+    sc = find_solidcraft()
+    if not sc["gui"]:
+        raise RuntimeError("solidcraft.exe not found")
+    subprocess.Popen([sc["gui"], design_path], close_fds=True)
+
+
+# --------------------------------------------------------------------------
+# Публичная точка входа
+# --------------------------------------------------------------------------
+
+def generate(spec: ThreadSpec, out_dir: str, design: bool = False) -> dict:
+    os.makedirs(out_dir, exist_ok=True)
+    parts = build(spec)
+    files = []
+    report = []
+    for label, mesh in parts:
+        ok, msg = mesh.check_closed()
+        path = os.path.join(out_dir, label + ".stl")
+        mesh.write_stl(path, label)
+        files.append(path)
+        lo, hi = mesh.bbox()
+        report.append({"file": path, "triangles": len(mesh.f), "closed": ok,
+                       "check": msg, "volume_mm3": round(mesh.volume(), 2),
+                       "size_mm": [round(hi[i] - lo[i], 2) for i in range(3)]})
+    result = {"spec": asdict(spec.resolved()), "parts": report}
+    if design:
+        name = parts[0][0] if len(parts) == 1 else spec.resolved().label()
+        result["design"] = make_design(files, os.path.join(out_dir, name + ".solidcraft"))
+    return result
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=f"Generate 3D-printable threads for SolidCraft (v{__version__}).")
+    ap.add_argument("part", nargs="?", choices=PART_TYPES, help="omit to open the window")
+    ap.add_argument("--size", help="standard size, e.g. M8, M10x1, 1/4-20, Tr8x2")
+    ap.add_argument("-d", "--diameter", type=float)
+    ap.add_argument("-p", "--pitch", type=float)
+    ap.add_argument("--profile", choices=list(PROFILES))
+    ap.add_argument("--starts", type=int, default=1)
+    ap.add_argument("--left", action="store_true", help="left-hand thread")
+    ap.add_argument("--depth", type=float, help="thread depth mm (default: standard)")
+    ap.add_argument("-c", "--clearance", type=float, default=0.15)
+    ap.add_argument("-l", "--length", type=float, default=20.0)
+    ap.add_argument("--shank", type=float, default=0.0)
+    ap.add_argument("--head", choices=("hex", "round", "square"), default="hex")
+    ap.add_argument("--head-height", type=float)
+    ap.add_argument("--head-flats", type=float)
+    ap.add_argument("--nut", choices=("hex", "round", "square"), default="hex")
+    ap.add_argument("--nut-height", type=float)
+    ap.add_argument("--nut-flats", type=float)
+    ap.add_argument("--chamfer", type=float)
+    ap.add_argument("-q", "--quality", choices=list(QUALITY), default="normal")
+    ap.add_argument("-o", "--out", default=".")
+    ap.add_argument("--name", default="")
+    ap.add_argument("--design", action="store_true", help="also save a .solidcraft design")
+    ap.add_argument("--open", action="store_true", help="open the design in SolidCraft")
+    a = ap.parse_args(argv)
+
+    if a.part is None:
+        from threadgen_gui import run_gui
+        run_gui()
+        return 0
+
+    d, p, prof = a.diameter, a.pitch, a.profile
+    if a.size:
+        for table, kind in STANDARDS.values():
+            # сначала точное имя, затем любое совпадение без учёта регистра: "m8" — это M8, "tr8x2" — Tr8x2
+            name = a.size if a.size in table else next(
+                (n for n in table if n.lower() == a.size.strip().lower()), None)
+            if name:
+                a.size = name
+                d0, p0 = table[name]
+                d = d if d is not None else d0
+                p = p if p is not None else p0
+                prof = prof or kind
+                break
+        else:
+            ap.error(f"unknown size {a.size!r}")
+    if d is None or p is None:
+        ap.error("give --size, or both --diameter and --pitch")
+    spec = ThreadSpec(part=a.part, diameter=d, pitch=p, profile=prof or "iso",
+                      starts=a.starts, left_hand=a.left, depth=a.depth,
+                      clearance=a.clearance, length=a.length, shank=a.shank,
+                      head_shape=a.head, head_height=a.head_height,
+                      head_flats=a.head_flats, nut_shape=a.nut,
+                      nut_height=a.nut_height, nut_flats=a.nut_flats,
+                      chamfer=a.chamfer, quality=a.quality, name=a.name,
+                      size=a.size or "")
+    try:
+        res = generate(spec, a.out, design=a.design or a.open)
+        if sys.stdout:
+            print(json.dumps(res, indent=2))
+        if a.open:
+            open_in_solidcraft(res["design"])
+    except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired) as e:
+        if sys.stderr:  # None в оконном .exe
+            print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
