@@ -22,65 +22,65 @@ DEFAULT_OUT = os.path.join(tg.documents_dir(), "SolidCraft Threads")
 CUSTOM = "Custom"
 
 HELP = {
-    "clearance": "Gap added on every surface of this part, in mm.\n"
-                 "Bolts get thinner, nuts get wider. A printed bolt and a printed\n"
-                 "nut end up with twice this gap. FDM: 0.1-0.2, resin: 0.05-0.1.",
-    "pitch": "Distance between neighbouring thread crests (mm).\n"
-             "A larger pitch gives deeper, coarser teeth that print more\n"
-             "reliably and screw in with fewer turns. Picking a Size fills it in.",
-    "starts": "Number of interleaved threads. 2-4 starts screw on faster\n"
-              "(each turn advances starts x pitch). Bolt and nut must match.",
-    "depth": "Radial depth of the teeth, mm. Blank: the standard depth for\n"
-             "the profile. Shallower teeth print more easily but grip less.",
-    "chamfer": "Lead-in bevel on the thread ends, mm, so the parts find each\n"
-               "other and start turning easily. Blank = automatic.",
-    "standard": "Which family of sizes the Size list offers.\n"
-                "3D-printed metric: ISO 60° teeth with 1-5 mm pitches that print well.\n"
-                "ISO metric coarse / fine and UNC: standard sizes that fit metal screws and nuts.\n"
-                "Trapezoidal (Tr): strong flat-topped teeth for lead screws and clamps.\n"
-                "Large / jar: big coarse threads for jars, lids and caps.\n"
-                "Custom: type any diameter and pitch.",
-    "size": "The thread size from the chosen standard, like M10 or Tr8x2.\n"
-            "Picking one fills in Diameter, Pitch and Profile.",
-    "diameter": "Nominal (outside) diameter of the thread, mm.\n"
-                "The bolt is made this size, less the clearance; the nut fits\n"
-                "a bolt of this size, plus the clearance.",
-    "profile": "Shape of the teeth.\n"
-               "60° V: ordinary screws (ISO, UNC).\n"
-               "30° trapezoidal and 29° ACME: strong flat-topped teeth for lead screws.\n"
-               "Square: least friction, but the hardest to print.\n"
-               "Buttress: takes force in one direction only, like a vice or a lid.",
-    "left": "A left-hand thread screws in turning anticlockwise.\n"
-            "The bolt and the nut must both be left-hand.",
-    "quality": "How finely the surfaces are divided into triangles.\n"
-               "Draft: quick and small, visibly faceted. Normal: smooth enough\n"
-               "for printing. Fine: smoother curves, a bigger file, slower.",
-    "length": "Length of the bolt's shaft below the head (or of the whole rod\n"
-              "or cutter), mm. Plain shank is part of it.",
-    "shank": "Smooth, unthreaded part of the shaft just under the head, mm.\n"
-             "It is part of Length. 0 threads the whole shaft.",
-    "shape": "Hex fits a spanner. Round suits knobs turned by hand.\n"
-             "Square is easy to hold in a printed slot.",
-    "head_flats": "Width of the head across its flats (hex, square) or its\n"
-                  "diameter (round), mm. Blank: the ISO size (M8: 13 mm).",
-    "head_height": "Height of the head, mm. Blank: about 0.64 x the diameter.",
-    "nut_flats": "Width of the nut across its flats (hex, square) or its\n"
-                 "diameter (round), mm. Blank: the ISO size (M8: 13 mm).",
-    "nut_height": "Height of the nut, mm. Blank: about 0.8 x the diameter.\n"
-                  "A taller nut has more turns gripping, so it holds more.",
-    "out": "Folder that Save STL and Open in SolidCraft write to.\n"
-           "The 3MF export on the thread tab saves here too.",
+    "clearance": "Зазор, добавляемый к каждой поверхности детали, в мм.\n"
+                 "Болты становятся тоньше, гайки — шире. У напечатанной пары болт + гайка\n"
+                 "итоговый зазор удваивается. FDM: 0.1–0.2, фотополимер: 0.05–0.1.",
+    "pitch": "Расстояние между соседними гребнями резьбы (мм).\n"
+             "Больший шаг даёт более глубокие и крупные витки, которые лучше\n"
+             "печатаются и закручиваются за меньшее число оборотов. Заполняется при выборе размера.",
+    "starts": "Число заходов резьбы. 2–4 захода закручиваются быстрее\n"
+              "(за один оборот деталь проходит число заходов × шаг). Болт и гайка должны совпадать.",
+    "depth": "Радиальная глубина профиля зубьев, мм. Пусто = стандартная глубина для\n"
+             "выбранного профиля. Менее глубокие витки проще печатать, но они слабее держат.",
+    "chamfer": "Заходная фаска на концах резьбы, мм, чтобы детали легко совмещались\n"
+               "и начинали закручиваться. Пусто = автоматически.",
+    "standard": "Семейство размеров в выпадающем списке.\n"
+                "3D-printed metric: профиль ISO 60° с шагом 1–5 мм, оптимизированным для 3D-печати.\n"
+                "ISO metric coarse / fine и UNC: стандартные размеры под металлический крепёж.\n"
+                "Trapezoidal (Tr): прочная трапецеидальная резьба для ходовых винтов и зажимов.\n"
+                "Large / jar: крупная резьба для банок, крышек и колпачков.\n"
+                "Custom: ручной ввод любого диаметра и шага.",
+    "size": "Размер резьбы из выбранного стандарта, например M10 или Tr8x2.\n"
+            "При выборе автоматически заполняются Диаметр, Шаг и Профиль.",
+    "diameter": "Номинальный (наружный) диаметр резьбы, мм.\n"
+                "Болт строится по этому диаметру за вычетом зазора; гайка —\n"
+                "по этому диаметру с прибавлением зазора.",
+    "profile": "Форма профиля витков.\n"
+               "60° V: обычная метрическая/дюймовая резьба (ISO, UNC).\n"
+               "30° trapezoidal и 29° ACME: прочный трапецеидальный профиль для ходовых винтов.\n"
+               "Square: прямоугольный профиль (минимальное трение, но сложнее печатать).\n"
+               "Buttress: упорная резьба для нагрузки в одном направлении (тиски, крышки).",
+    "left": "Левая резьба закручивается против часовой стрелки.\n"
+            "И болт, и гайка должны быть левыми.",
+    "quality": "Плотность разбивки поверхностей на треугольники (сетка).\n"
+               "Draft (черновое): быстро и малый размер, заметны грани. Normal: оптимально\n"
+               "для 3D-печати. Fine: максимально гладкие кривые, большой файл, дольше расчёт.",
+    "length": "Длина стержня болта под головкой (или общая длина шпильки /\n"
+              "метчика), мм. Включает в себя гладкую часть (шейку).",
+    "shank": "Гладкая часть стержня без резьбы сразу под головкой болта, мм.\n"
+             "Входит в общую длину. 0 — резьба по всей длине стержня.",
+    "shape": "Шестигранник (hex) — под гаечный ключ. Круглая (round) — под рукоятку для закручивания рукой.\n"
+             "Квадратная (square) — легко фиксируется в печатном пазу.",
+    "head_flats": "Размер головки под ключ (для шестигранника и квадрата) или её\n"
+                  "диаметр (для круглой), мм. Пусто = по стандарту ISO (для M8: 13 мм).",
+    "head_height": "Высота головки, мм. Пусто = примерно 0.64 × диаметр.",
+    "nut_flats": "Размер гайки под ключ (для шестигранника и квадрата) или её\n"
+                 "диаметр (для круглой), мм. Пусто = по стандарту ISO (для M8: 13 мм).",
+    "nut_height": "Высота гайки, мм. Пусто = примерно 0.8 × диаметр.\n"
+                  "Более высокая гайка имеет больше рабочих витков и выдерживает большую нагрузку.",
+    "out": "Папка, куда сохраняются файлы при нажатии «Сохранить STL» и «Открыть в SolidCraft».\n"
+           "Экспорт исправленного 3MF со вкладки резьбы также сохраняется сюда.",
 }
 
 PART_HELP = {
-    "bolt": "A bolt: head on top of a threaded shaft. Prints head down.",
-    "rod": "A threaded rod with no head, chamfered at both ends.",
-    "nut": "A nut with an internal thread.",
-    "pair": "A bolt and a nut that fit each other, side by side in one file.\n"
-            "Each gets the clearance, so together they have twice the gap.",
-    "cutter": "The empty space of an internal thread, as a solid. In the slicer,\n"
-              "add it as a negative part (or subtract it in CAD) where a hole\n"
-              "should get a thread.",
+    "bolt": "Болт: головка сверху на резьбовом стержне. Печатается головкой вниз.",
+    "rod": "Резьбовая шпилька без головки с фасками на обоих концах.",
+    "nut": "Гайка с внутренней резьбой.",
+    "pair": "Болт и подходящая к нему гайка рядом в одном файле.\n"
+            "Зазор применяется к каждой детали, поэтому общий люфт в паре удваивается.",
+    "cutter": "Твердотельный вычитатель (негатив) внутренней резьбы. В слайсере\n"
+              "добавьте его как отрицательную часть (или вычтите в CAD) в том месте,\n"
+              "где нужно нарезать резьбу в отверстии.",
 }
 
 
@@ -123,11 +123,11 @@ class App(ttk.Frame):
         left.grid(row=0, column=0, sticky="ns", padx=(0, 10))
         self._build_controls(left)
 
-        right = ttk.LabelFrame(self, text="Preview", padding=6)
+        right = ttk.LabelFrame(self, text="Предпросмотр", padding=6)
         right.grid(row=0, column=1, sticky="nsew")
         right.columnconfigure(0, weight=1)
         right.rowconfigure(0, weight=1)
-        self.canvas = tk.Label(right, text="Press Preview to render the part\nin SolidCraft",
+        self.canvas = tk.Label(right, text="Нажмите «Предпросмотр», чтобы отрисовать деталь\nв SolidCraft",
                                anchor="center", background=PAL["preview_bg"], foreground=PAL["dim"])
         self.canvas.grid(row=0, column=0, sticky="nsew")
         self.info = ttk.Label(right, text="", justify="left")
@@ -138,22 +138,22 @@ class App(ttk.Frame):
         bar.columnconfigure(0, weight=1)
         self.status = ttk.Label(bar, text=self._sc_status())
         self.status.grid(row=0, column=0, sticky="w")
-        self.b_locate = ttk.Button(bar, text="Locate SolidCraft…", command=self.locate)
+        self.b_locate = ttk.Button(bar, text="Указать SolidCraft…", command=self.locate)
         self.b_locate.grid(row=0, column=1, padx=4)
-        self.b_prev = ttk.Button(bar, text="Preview", command=self.preview)
+        self.b_prev = ttk.Button(bar, text="Предпросмотр", command=self.preview)
         self.b_prev.grid(row=0, column=2, padx=4)
-        self.b_save = ttk.Button(bar, text="Save STL", command=self.save)
+        self.b_save = ttk.Button(bar, text="Сохранить STL", command=self.save)
         self.b_save.grid(row=0, column=3, padx=4)
-        self.b_open = ttk.Button(bar, text="Open in SolidCraft", command=self.open_sc)
+        self.b_open = ttk.Button(bar, text="Открыть в SolidCraft", command=self.open_sc)
         self.b_open.grid(row=0, column=4, padx=4)
-        Tip(self.b_locate, "Point to the folder with solidcraft-cli.exe, if SolidCraft\n"
-                           "isn't found by itself. Preview and Open in SolidCraft need it.")
-        Tip(self.b_prev, "Builds the part and shows a picture of it here, without\n"
-                         "saving it to the output folder. Uses SolidCraft to render.")
-        Tip(self.b_save, "Writes the part as STL to the output folder and opens\n"
-                         "the folder. Works without SolidCraft.")
-        Tip(self.b_open, "Saves the part to the output folder and opens it as a\n"
-                         "design in SolidCraft, to edit or combine with other parts.")
+        Tip(self.b_locate, "Укажите папку с solidcraft-cli.exe, если SolidCraft не найден\n"
+                           "автоматически. Нужен для «Предпросмотра» и «Открыть в SolidCraft».")
+        Tip(self.b_prev, "Строит деталь и показывает её изображение здесь без сохранения\n"
+                         "в папку вывода. Для рендера используется SolidCraft.")
+        Tip(self.b_save, "Сохраняет деталь в формате STL в папку вывода и открывает\n"
+                         "эту папку. Работает без SolidCraft.")
+        Tip(self.b_open, "Сохраняет деталь в папку вывода и открывает её как проект\n"
+                         "в SolidCraft для дальнейшего редактирования или сборки.")
         self._refresh_sc()
 
         self._on_standard()
@@ -181,7 +181,7 @@ class App(ttk.Frame):
 
     def _build_controls(self, f):
         # part
-        g = ttk.LabelFrame(f, text="Part", padding=6)
+        g = ttk.LabelFrame(f, text="Деталь", padding=6)
         g.grid(row=0, column=0, sticky="ew")
         self._var("part", "pair")
         for i, p in enumerate(tg.PART_TYPES):
@@ -191,54 +191,54 @@ class App(ttk.Frame):
             Tip(rb, PART_HELP[p])
 
         # thread
-        g = ttk.LabelFrame(f, text="Thread", padding=6)
+        g = ttk.LabelFrame(f, text="Резьба", padding=6)
         g.grid(row=1, column=0, sticky="ew", pady=(8, 0))
         g.columnconfigure(1, weight=1)
         std = ttk.Combobox(g, textvariable=self._var("standard", "ISO metric coarse"),
                            values=list(tg.STANDARDS) + [CUSTOM], state="readonly", width=24)
         std.bind("<<ComboboxSelected>>", lambda e: self._on_standard())
-        self._row(g, 0, "Standard", std, "standard")
+        self._row(g, 0, "Стандарт", std, "standard")
         self.size_cb = ttk.Combobox(g, textvariable=self._var("size", "M10"), state="readonly", width=24)
         self.size_cb.bind("<<ComboboxSelected>>", lambda e: self._on_size())
-        self._row(g, 1, "Size", self.size_cb, "size")
-        self.e_d = self._row(g, 2, "Diameter", self._entry(g, "diameter", "10"), "diameter", "mm")
-        self.e_p = self._row(g, 3, "Pitch", self._entry(g, "pitch", "1.5"), "pitch", "mm")
+        self._row(g, 1, "Размер", self.size_cb, "size")
+        self.e_d = self._row(g, 2, "Диаметр", self._entry(g, "diameter", "10"), "diameter", "мм")
+        self.e_p = self._row(g, 3, "Шаг", self._entry(g, "pitch", "1.5"), "pitch", "мм")
         prof = ttk.Combobox(g, textvariable=self._var("profile", tg.PROFILE_LABELS["iso"]),
                             values=list(tg.PROFILE_LABELS.values()), state="readonly", width=24)
-        self._row(g, 4, "Profile", prof, "profile")
-        self._row(g, 5, "Starts", ttk.Spinbox(g, from_=1, to=8, width=8,
+        self._row(g, 4, "Профиль", prof, "profile")
+        self._row(g, 5, "Заходы", ttk.Spinbox(g, from_=1, to=8, width=8,
                                                textvariable=self._var("starts", "1")), "starts")
-        self._row(g, 6, "Depth", self._entry(g, "depth", ""), "depth", "mm (blank = auto)")
-        lh = ttk.Checkbutton(g, text="Left-hand thread", variable=self._var("left", False, tk.BooleanVar))
+        self._row(g, 6, "Глубина", self._entry(g, "depth", ""), "depth", "мм (пусто = авто)")
+        lh = ttk.Checkbutton(g, text="Левая резьба", variable=self._var("left", False, tk.BooleanVar))
         lh.grid(row=7, column=1, sticky="w")
         Tip(lh, HELP["left"])
 
         # fit
-        g = ttk.LabelFrame(f, text="Fit & print", padding=6)
+        g = ttk.LabelFrame(f, text="Посадка и печать", padding=6)
         g.grid(row=2, column=0, sticky="ew", pady=(8, 0))
         g.columnconfigure(1, weight=1)
-        self._row(g, 0, "Clearance", self._entry(g, "clearance", "0.15"), "clearance", "mm per part")
-        self._row(g, 1, "Chamfer", self._entry(g, "chamfer", ""), "chamfer", "mm (blank = auto)")
-        self._row(g, 2, "Quality", ttk.Combobox(g, textvariable=self._var("quality", "normal"),
+        self._row(g, 0, "Зазор", self._entry(g, "clearance", "0.15"), "clearance", "мм на деталь")
+        self._row(g, 1, "Фаска", self._entry(g, "chamfer", ""), "chamfer", "мм (пусто = авто)")
+        self._row(g, 2, "Качество", ttk.Combobox(g, textvariable=self._var("quality", "normal"),
                                                  values=list(tg.QUALITY), state="readonly", width=10), "quality")
 
         # dimensions
-        g = ttk.LabelFrame(f, text="Dimensions (blank = standard)", padding=6)
+        g = ttk.LabelFrame(f, text="Размеры (пусто = стандарт)", padding=6)
         g.grid(row=3, column=0, sticky="ew", pady=(8, 0))
         g.columnconfigure(1, weight=1)
         self.dim_rows = {}
         shapes = ("hex", "round", "square")
         items = [
-            ("length", "Length", self._entry(g, "length", "20"), "mm"),
-            ("shank", "Plain shank", self._entry(g, "shank", "0"), "mm"),
-            ("head_shape", "Head shape", ttk.Combobox(g, textvariable=self._var("head_shape", "hex"),
+            ("length", "Длина", self._entry(g, "length", "20"), "мм"),
+            ("shank", "Гладкая шейка", self._entry(g, "shank", "0"), "мм"),
+            ("head_shape", "Форма головки", ttk.Combobox(g, textvariable=self._var("head_shape", "hex"),
                                                        values=shapes, state="readonly", width=8), ""),
-            ("head_flats", "Head width", self._entry(g, "head_flats"), "mm"),
-            ("head_height", "Head height", self._entry(g, "head_height"), "mm"),
-            ("nut_shape", "Nut shape", ttk.Combobox(g, textvariable=self._var("nut_shape", "hex"),
+            ("head_flats", "Ширина головки", self._entry(g, "head_flats"), "мм"),
+            ("head_height", "Высота головки", self._entry(g, "head_height"), "мм"),
+            ("nut_shape", "Форма гайки", ttk.Combobox(g, textvariable=self._var("nut_shape", "hex"),
                                                      values=shapes, state="readonly", width=8), ""),
-            ("nut_flats", "Nut width", self._entry(g, "nut_flats"), "mm"),
-            ("nut_height", "Nut height", self._entry(g, "nut_height"), "mm"),
+            ("nut_flats", "Ширина гайки", self._entry(g, "nut_flats"), "мм"),
+            ("nut_height", "Высота гайки", self._entry(g, "nut_height"), "мм"),
         ]
         for r, (key, label, w, unit) in enumerate(items):
             lab = ttk.Label(g, text=label)
@@ -249,7 +249,7 @@ class App(ttk.Frame):
             self.dim_rows[key] = (lab, w, un, r)
 
         # output
-        g = ttk.LabelFrame(f, text="Output folder", padding=6)
+        g = ttk.LabelFrame(f, text="Папка сохранения", padding=6)
         g.grid(row=4, column=0, sticky="ew", pady=(8, 0))
         g.columnconfigure(0, weight=1)
         out = ttk.Entry(g, textvariable=self._var("out", tg.load_settings().get("out_dir") or DEFAULT_OUT), width=32)
@@ -257,12 +257,12 @@ class App(ttk.Frame):
         Tip(out, HELP["out"])
         pick = ttk.Button(g, text="…", width=3, command=self._browse)
         pick.grid(row=0, column=1, padx=(4, 0))
-        Tip(pick, "Pick the output folder.")
+        Tip(pick, "Выбрать папку сохранения.")
 
     # -- events -------------------------------------------------------------
     def _sc_status(self):
         sc = tg.find_solidcraft()
-        return "SolidCraft found" if sc["cli"] else "SolidCraft not found: Save STL still works without it"
+        return "SolidCraft найден" if sc["cli"] else "SolidCraft не найден: «Сохранить STL» работает и без него"
 
     def _browse(self):
         d = filedialog.askdirectory(initialdir=self.v["out"].get() or DEFAULT_OUT)
@@ -281,11 +281,11 @@ class App(ttk.Frame):
             self.b_locate.grid()
 
     def locate(self):
-        d = filedialog.askdirectory(title="Folder that contains solidcraft-cli.exe")
+        d = filedialog.askdirectory(title="Папка, содержащая solidcraft-cli.exe")
         if not d:
             return
         if not os.path.isfile(os.path.join(d, "solidcraft-cli.exe")):
-            messagebox.showerror("Thread Generator", "solidcraft-cli.exe is not in that folder.")
+            messagebox.showerror("Генератор резьбы", "В выбранной папке нет файла solidcraft-cli.exe.")
             return
         tg.save_settings(solidcraft_home=d)
         self._refresh_sc()
@@ -336,41 +336,41 @@ class App(ttk.Frame):
         if not s:
             if optional:
                 return None
-            raise ValueError(f"{label} is required")
+            raise ValueError(f"Поле «{label}» обязательно для заполнения")
         try:
             return int(s) if integer else float(s)
         except ValueError:
-            raise ValueError(f"{label} must be a number") from None
+            raise ValueError(f"Поле «{label}» должно быть числом") from None
 
     def spec(self) -> tg.ThreadSpec:
         prof_label = self.v["profile"].get()
         profile = next(k for k, v in tg.PROFILE_LABELS.items() if v == prof_label)
         std = self.v["standard"].get()
         size = self.v["size"].get() if std != CUSTOM else ""
-        d = self._num("diameter", "Diameter")
-        p = self._num("pitch", "Pitch")
+        d = self._num("diameter", "Диаметр")
+        p = self._num("pitch", "Шаг")
         if size:
             d0, p0 = tg.STANDARDS[std][0][size]
             if abs(d - d0) > 1e-6 or abs(p - p0) > 1e-4:
                 size = ""  # edited away from the standard size
         part = self.v["part"].get()
         # a nut has no length: its field is hidden, so a blank one mustn't stop it
-        length = self._num("length", "Thread length", optional=part == "nut")
+        length = self._num("length", "Длина резьбы", optional=part == "nut")
         return tg.ThreadSpec(
             part=part, diameter=d, pitch=p, profile=profile,
-            starts=self._num("starts", "Starts", integer=True),
+            starts=self._num("starts", "Заходы", integer=True),
             left_hand=self.v["left"].get(),
-            depth=self._num("depth", "Depth", optional=True),
-            clearance=self._num("clearance", "Clearance"),
+            depth=self._num("depth", "Глубина", optional=True),
+            clearance=self._num("clearance", "Зазор"),
             length=length if length is not None else tg.ThreadSpec.length,
-            shank=self._num("shank", "Plain shank", optional=True) or 0.0,
+            shank=self._num("shank", "Гладкая шейка", optional=True) or 0.0,
             head_shape=self.v["head_shape"].get(),
-            head_flats=self._num("head_flats", "Head width", optional=True),
-            head_height=self._num("head_height", "Head height", optional=True),
+            head_flats=self._num("head_flats", "Ширина головки", optional=True),
+            head_height=self._num("head_height", "Высота головки", optional=True),
             nut_shape=self.v["nut_shape"].get(),
-            nut_flats=self._num("nut_flats", "Nut width", optional=True),
-            nut_height=self._num("nut_height", "Nut height", optional=True),
-            chamfer=self._num("chamfer", "Chamfer", optional=True),
+            nut_flats=self._num("nut_flats", "Ширина гайки", optional=True),
+            nut_height=self._num("nut_height", "Высота гайки", optional=True),
+            chamfer=self._num("chamfer", "Фаска", optional=True),
             quality=self.v["quality"].get(), size=size)
 
     # -- actions ------------------------------------------------------------
@@ -381,7 +381,7 @@ class App(ttk.Frame):
             spec = self.spec()
             spec.resolved()
         except (ValueError, StopIteration) as e:
-            messagebox.showerror("Thread Generator", str(e))
+            messagebox.showerror("Генератор резьбы", str(e))
             return
         self.busy = True
         for b in (self.b_prev, self.b_save, self.b_open):
@@ -409,8 +409,8 @@ class App(ttk.Frame):
             self._refresh_sc()
             self.root.configure(cursor="")
             if err:
-                self.status.configure(text="Failed")
-                messagebox.showerror("Thread Generator", str(err))
+                self.status.configure(text="Ошибка")
+                messagebox.showerror("Генератор резьбы", str(err))
             else:
                 done(res)
 
@@ -421,12 +421,12 @@ class App(ttk.Frame):
         lines = []
         for p in res["parts"]:
             sx, sy, sz = p["size_mm"]
-            ok = "OK" if p["closed"] else "WARNING: " + p["check"]
-            lines.append(f"{os.path.basename(p['file'])}:  {sx:g} x {sy:g} x {sz:g} mm,  "
-                         f"{p['volume_mm3'] / 1000:.2f} cm³,  {p['triangles']:,} triangles,  {ok}")
+            ok = "ОК" if p["closed"] else "ВНИМАНИЕ: " + p["check"]
+            lines.append(f"{os.path.basename(p['file'])}:  {sx:g} × {sy:g} × {sz:g} мм,  "
+                         f"{p['volume_mm3'] / 1000:.2f} см³,  {p['triangles']:,} треуг.,  {ok}")
         s = res["spec"]
-        lines.append(f"Ø{s['diameter']:g} mm, pitch {s['pitch']:g} mm, depth {s['depth']:.3g} mm, "
-                     f"clearance {s['clearance']:g} mm" + (", left-hand" if s["left_hand"] else ""))
+        lines.append(f"Ø{s['diameter']:g} мм, шаг {s['pitch']:g} мм, глубина {s['depth']:.3g} мм, "
+                     f"зазор {s['clearance']:g} мм" + (", левая" if s["left_hand"] else ""))
         return "\n".join(lines)
 
     def preview(self):
@@ -444,9 +444,9 @@ class App(ttk.Frame):
             self.preview_img = tk.PhotoImage(file=res["png"])
             self.canvas.configure(image=self.preview_img, text="")
             self.info.configure(text=self._describe(res))
-            self.status.configure(text="Preview ready")
+            self.status.configure(text="Предпросмотр готов")
 
-        self._work("Rendering preview…", fn, done)
+        self._work("Построение предпросмотра…", fn, done)
 
     def _out_dir(self):
         """The output folder, remembered so the face tab's 3MF export uses it too."""
@@ -463,14 +463,14 @@ class App(ttk.Frame):
 
         def done(res):
             self.info.configure(text=self._describe(res))
-            self.status.configure(text=f"Saved to {out}")
+            self.status.configure(text=f"Сохранено в {out}")
             if sys.platform == "win32":
                 try:
                     os.startfile(out)
                 except OSError:
                     pass  # saved; showing the folder is a convenience
 
-        self._work("Saving…", lambda spec: tg.generate(spec, out), done)
+        self._work("Сохранение…", lambda spec: tg.generate(spec, out), done)
 
     def open_sc(self):
         out = self._out_dir()
@@ -482,9 +482,9 @@ class App(ttk.Frame):
 
         def done(res):
             self.info.configure(text=self._describe(res))
-            self.status.configure(text=f"Opened {os.path.basename(res['design'])} in SolidCraft")
+            self.status.configure(text=f"Открыто {os.path.basename(res['design'])} в SolidCraft")
 
-        self._work("Opening in SolidCraft…", fn, done)
+        self._work("Открытие в SolidCraft…", fn, done)
 
 
 class ThreadDiagram(tk.Canvas):
@@ -542,9 +542,9 @@ class ThreadDiagram(tk.Canvas):
         bolt = [(X(z), Y(min(basic(z) - o / 2, b_crest))) for z in zs]
         self.create_polygon([(x0, y0)] + nut + [(x1, y0)], fill=PAL["nut"], outline=PAL["line"])
         self.create_polygon([(x0, y1)] + bolt + [(x1, y1)], fill=PAL["bolt"], outline=PAL["line"])
-        self.create_text(x0 + 5 * s, y0 + 4 * s, text="nut / hole", anchor="nw",
+        self.create_text(x0 + 5 * s, y0 + 4 * s, text="гайка / отверстие", anchor="nw",
                          fill=PAL["nut_text"], font=self._font(False))
-        self.create_text(x0 + 5 * s, y1 - 4 * s, text="bolt / shaft", anchor="sw",
+        self.create_text(x0 + 5 * s, y1 - 4 * s, text="болт / вал", anchor="sw",
                          fill=PAL["bolt_text"], font=self._font(False))
 
         # nominal diameter
@@ -560,7 +560,7 @@ class ThreadDiagram(tk.Canvas):
             self.create_line(X(z), Y(b_crest), X(z), yp + 4 * s, fill=col("pitch"), dash=(2, 3))
         self.create_line(X(0), yp, X(P), yp, fill=col("pitch"), arrow="both",
                          width=2 if on("pitch") else 1)
-        self.create_text((X(0) + X(P)) / 2, yp + 3 * s, text=f"pitch {p:g} mm", anchor="n",
+        self.create_text((X(0) + X(P)) / 2, yp + 3 * s, text=f"шаг {p:g} мм", anchor="n",
                          fill=col("pitch"), font=self._font(on("pitch")))
 
         # height of the bolt's teeth, and the grip between the parts, on the right
@@ -570,17 +570,17 @@ class ThreadDiagram(tk.Canvas):
             self.create_line(X(P * 1.5), Y(r), xa + 4 * s, Y(r), fill=col("height"), dash=(2, 3))
         self.create_line(xa, Y(b_root), xa, Y(b_crest), fill=col("height"), arrow="both",
                          width=2 if on("height") else 1)
-        self.create_text(xt, Y(b_root), text=f"height {height * h0:.2f} mm ({height:.0%})",
+        self.create_text(xt, Y(b_root), text=f"высота {height * h0:.2f} мм ({height:.0%})",
                          anchor="sw", fill=col("height"), font=self._font(on("height")))
         grip = b_crest - n_crest
         gcol = PAL["err"] if grip < 0.3 * h0 else col("height")
         if grip > 0:
             self.create_line(X(P * 1.1), Y(n_crest), xb + 4 * s, Y(n_crest), fill=gcol, dash=(2, 3))
             self.create_line(xb, Y(n_crest), xb, Y(b_crest), fill=gcol, width=3)
-            self.create_text(xt, (Y(n_crest) + Y(b_crest)) / 2, text=f"grip {grip:.2f} mm",
+            self.create_text(xt, (Y(n_crest) + Y(b_crest)) / 2, text=f"зацепл. {grip:.2f} мм",
                              anchor="w", fill=gcol, font=self._font(on("height")))
         else:
-            self.create_text(xt, (y0 + y1) / 2, text="no grip!", anchor="w", fill=PAL["err"],
+            self.create_text(xt, (y0 + y1) / 2, text="нет зацепления!", anchor="w", fill=PAL["err"],
                              font=self._font(True))
 
         # tolerance: the gap on a flank
@@ -588,18 +588,18 @@ class ThreadDiagram(tk.Canvas):
         yf = (Y(basic(zf) + o / 2) + Y(basic(zf) - o / 2)) / 2
         self.create_line(X(zf), yf, x1 + 8 * s, y0 + 8 * s, fill=col("tolerance"))
         tol = sc_live.tolerance_class(o)
-        self.create_text(x1 + 10 * s, y0 + 8 * s, text=f"gap {tol}", anchor="w",
+        self.create_text(x1 + 10 * s, y0 + 8 * s, text=f"зазор {tol}", anchor="w",
                          fill=col("tolerance"), font=self._font(on("tolerance")))
 
         # what the thread is cut as
-        cut = (f"bolt {geo_b['designation']}"
-               + (f" on Ø{geo_b['surface']:.3g}" if geo_b["surface"] else "")
-               + f"   ·   hole {geo_n['designation']}"
-               + (f" in Ø{geo_n['surface']:.3g}" if geo_n["surface"] else f" in Ø{d - p:g}"))
+        cut = (f"болт {geo_b['designation']}"
+               + (f" на Ø{geo_b['surface']:.3g}" if geo_b["surface"] else "")
+               + f"   ·   отверстие {geo_n['designation']}"
+               + (f" в Ø{geo_n['surface']:.3g}" if geo_n["surface"] else f" в Ø{d - p:g}"))
         self.create_text(4 * s, self.H - 2 * s, text=cut, anchor="sw", fill=PAL["dim"],
                          font=self._font(False, 7))
         if on("length"):
-            self.create_text(x1, y1 + 14 * s, text="length runs along the axis →", anchor="ne",
+            self.create_text(x1, y1 + 14 * s, text="длина вдоль оси →", anchor="ne",
                              fill=PAL["accent"], font=self._font(True))
 
 
@@ -610,8 +610,8 @@ class FaceTab(ttk.Frame):
     # so ISO metric and UNC sizes work; trapezoidal ones don't.
     STANDARDS = (tg.PRINTED, "ISO metric coarse", "ISO metric fine", "UNC (inch)")
     # CustomThreads' tolerance classes: O.2 = 0.2 mm off each diameter of this part
-    TOLERANCES = ("O.0  tight", "O.1", "O.15", "O.2", "O.25", "O.3", "O.35", "O.4", "O.8  loose")
-    HEIGHTS = ("100%  full", "95%", "90%", "85%", "80%", "75%", "70%  low")
+    TOLERANCES = ("O.0  туго", "O.1", "O.15", "O.2", "O.25", "O.3", "O.35", "O.4", "O.8  свободно")
+    HEIGHTS = ("100%  полный", "95%", "90%", "85%", "80%", "75%", "70%  низкий")
 
     def __init__(self, root: tk.Tk, parent):
         super().__init__(parent, padding=12)
@@ -623,94 +623,94 @@ class FaceTab(ttk.Frame):
         self.columnconfigure(2, weight=1)
         var = lambda k, val="", kind=tk.StringVar: self.v.setdefault(k, kind(value=val))
 
-        ttk.Label(self, text="1.  In SolidCraft, select a shaft's round face or the inside of a hole.",
+        ttk.Label(self, text="1.  В SolidCraft выберите цилиндрическую грань вала или стенку отверстия.",
                   wraplength=360, justify="left").grid(row=0, column=0, columnspan=3, sticky="w")
-        self.b_use = ttk.Button(self, text="Use selected face", command=self.use_face)
+        self.b_use = ttk.Button(self, text="Использовать выбранную грань", command=self.use_face)
         self.b_use.grid(row=1, column=0, columnspan=3, sticky="w", pady=(6, 2))
-        Tip(self.b_use, "Reads the face selected in SolidCraft (a shaft, or the inside of a\n"
-                        "hole): its size and length, and the thread size that fits it.\n"
-                        "With the 3D-printed standard the pitch you picked is kept.\n"
-                        "Your design is not changed.")
-        self.face_lbl = ttk.Label(self, text="No face yet.", foreground=PAL["dim"],
+        Tip(self.b_use, "Считывает выбранную в SolidCraft грань (вал или внутреннюю\n"
+                        "поверхность отверстия): её диаметр, длину и подходящий размер резьбы.\n"
+                        "Для стандарта 3D-печати сохраняется выбранный вами шаг.\n"
+                        "Сама модель при этом не изменяется.")
+        self.face_lbl = ttk.Label(self, text="Грань ещё не выбрана.", foreground=PAL["dim"],
                                   wraplength=360, justify="left")
         self.face_lbl.grid(row=2, column=0, columnspan=3, sticky="w", pady=(0, 10))
 
-        ttk.Label(self, text="2.  Choose the thread.").grid(row=3, column=0, columnspan=3, sticky="w")
+        ttk.Label(self, text="2.  Выберите параметры резьбы.").grid(row=3, column=0, columnspan=3, sticky="w")
         r = 4
         std = ttk.Combobox(self, textvariable=var("standard", tg.PRINTED),
                            values=self.STANDARDS, state="readonly", width=36)
         std.bind("<<ComboboxSelected>>", lambda e: self._on_standard())
-        self._row(r, "Standard", std); r += 1
+        self._row(r, "Стандарт", std); r += 1
         std.grid_configure(columnspan=2)  # wide: keep the unit column close to the fields
-        self._tip(std, "3D-printed metric: ISO 60° profile with a 1, 1.25, 1.5, 1.75, 2, 2.5,\n"
-                       "3.5 or 5 mm pitch on every size (after CustomThreads). The coarse\n"
-                       "ones print well even at 0.2-0.3 mm layers; 1 mm needs a printer that\n"
-                       "holds fine detail, and 1.25-1.75 mm sit in between.\n"
-                       "Standard ISO sizes fit metal screws.")
+        self._tip(std, "3D-printed metric: профиль ISO 60° с шагом 1, 1.25, 1.5, 1.75, 2, 2.5,\n"
+                       "3.5 или 5 мм для любого диаметра (по CustomThreads). Крупный шаг\n"
+                       "хорошо печатается даже слоем 0.2–0.3 мм; шаг 1 мм требует высокой\n"
+                       "точности принтера, а 1.25–1.75 мм — промежуточные варианты.\n"
+                       "Стандартные размеры ISO подходят под металлические винты.")
         self.size_cb = ttk.Combobox(self, textvariable=var("size", "M8x1.5"), width=20)
-        self._row(r, "Size", self.size_cb, "diameter x pitch, mm", key="size"); r += 1
-        self._tip(self.size_cb, "M8x1: 8 mm diameter, 1 mm from one thread crest to the next.\n"
-                          "A larger pitch gives deeper, coarser teeth.\n"
-                          "Pick one, or type your own, e.g. M9x1.5.\n"
-                          "When you use a new face, the pitch you picked is kept.")
-        cl = ttk.Combobox(self, textvariable=var("tolerance", "O.2"), values=self.TOLERANCES, width=10)
-        self._row(r, "Tolerance", cl, "O.2 = 0.2 mm on the diameter", key="tolerance"); r += 1
-        self._tip(cl, "How much looser than nominal this part is, on its diameter\n"
-                "(CustomThreads' classes): a bolt gets this much smaller,\n"
-                "a hole this much larger. Printed bolt + printed nut: both get it.\n"
-                "Start with O.2 on both; O.25-O.35 if a bit tight, O.4 if hard\n"
-                "to screw in, O.15 or O.1 if loose.\n"
-                "Any number works too, e.g. 0.3.")
-        ht = ttk.Combobox(self, textvariable=var("height", "85%"), values=self.HEIGHTS, width=10)
-        self._row(r, "Height", ht, "how far the teeth stick out", key="height"); r += 1
-        self._tip(ht, "Lower teeth with flat tops: a shaft is made thinner and a hole wider\n"
-                "before the thread is cut, so the teeth stick out less. The flanks\n"
-                "stay put, so a bolt and nut with the same height still fit, but\n"
-                "they grip over less depth (the drawing shows the grip).\n"
-                "Use the same height on both parts. 80% is a good low setting;\n"
-                "70% grips only about a quarter as deep as 100%.")
-        ln = ttk.Entry(self, textvariable=var("length", ""), width=10)
-        self._row(r, "Length", ln, "mm (blank = whole face)", key="length"); r += 1
-        self._tip(ln, "How much of the face to thread, along its axis, in mm.\n"
-                      "Blank threads the whole face. A shorter thread starts at the\n"
-                      "face's free end and leaves the rest smooth, like a plain shank\n"
-                      "under a bolt head.")
+        self._row(r, "Размер", self.size_cb, "диаметр × шаг, мм", key="size"); r += 1
+        self._tip(self.size_cb, "M8x1: диаметр 8 мм, шаг между витками 1 мм.\n"
+                          "Больший шаг даёт более глубокие и крупные витки.\n"
+                          "Выберите из списка или введите свой, например M9x1.5.\n"
+                          "При выборе новой грани выбранный шаг сохраняется.")
+        cl = ttk.Combobox(self, textvariable=var("tolerance", "O.2"), values=self.TOLERANCES, width=12)
+        self._row(r, "Допуск", cl, "O.2 = 0.2 мм по диаметру", key="tolerance"); r += 1
+        self._tip(cl, "Насколько деталь свободнее номинала по диаметру\n"
+                "(классы CustomThreads): болт уменьшается на это значение,\n"
+                "а отверстие увеличивается. Для печатного болта и гайки задайте обоим.\n"
+                "Начните с O.2 для обеих деталей; O.25–O.35, если туговато, O.4 — если\n"
+                "закручивается с трудом, O.15 или O.1 — если слишком свободно.\n"
+                "Можно ввести и любое число в мм, например 0.3.")
+        ht = ttk.Combobox(self, textvariable=var("height", "85%"), values=self.HEIGHTS, width=12)
+        self._row(r, "Высота профиля", ht, "насколько выступают витки", key="height"); r += 1
+        self._tip(ht, "Усечённые витки с плоской вершиной: вал предварительно делается тоньше,\n"
+                "а отверстие шире перед нарезкой резьбы, поэтому зубья выступают меньше.\n"
+                "Боковые стенки витков остаются на месте, так что болт и гайка с одинаковой\n"
+                "высотой профиля подходят друг к другу, но глубина зацепления меньше.\n"
+                "Используйте одинаковое значение для обеих деталей. 80% — хороший вариант\n"
+                "низкого профиля; при 70% глубина зацепления примерно вчетверо меньше, чем при 100%.")
+        ln = ttk.Entry(self, textvariable=var("length", ""), width=12)
+        self._row(r, "Длина", ln, "мм (пусто = вся грань)", key="length"); r += 1
+        self._tip(ln, "Длина нарезаемого участка вдоль оси в мм.\n"
+                      "Если оставить пустым, резьба нарежется по всей длине грани.\n"
+                      "Укороченная резьба начинается от свободного края грани, оставляя\n"
+                      "остальную часть гладкой (как шейка под головкой болта).")
 
         self.diagram = ThreadDiagram(self)
         self.diagram.grid(row=r, column=0, columnspan=3, sticky="w", pady=(10, 0)); r += 1
         for k in ("size", "tolerance", "height"):
             self.v[k].trace_add("write", lambda *a: self._redraw())
 
-        self.b_add = ttk.Button(self, text="Add thread", command=self.add, style="Accent.TButton")
+        self.b_add = ttk.Button(self, text="Нарезать резьбу", command=self.add, style="Accent.TButton")
         self.b_add.grid(row=r, column=0, columnspan=3, sticky="w", pady=(12, 4)); r += 1
-        Tip(self.b_add, "Cuts the thread into the face in SolidCraft, as a modelled thread\n"
-                        "named in the timeline (\"External M8x1 O.2 85%\"). A shaft or hole\n"
-                        "that has to change size first gets a second step, grouped with it.\n"
-                        "Undo in SolidCraft takes it back.")
+        Tip(self.b_add, "Нарезает смоделированную резьбу на выбранной грани в SolidCraft\n"
+                        "(операция в дереве построения, например «External M8x1 O.2 85%»).\n"
+                        "Если диаметр вала или отверстия нужно предварительно изменить, добавляется\n"
+                        "второй шаг в общей папке. Отменяется через Ctrl+Z в SolidCraft.")
         self.status = ttk.Label(self, text="", wraplength=420, justify="left")
         self.status.grid(row=r, column=0, columnspan=3, sticky="w"); r += 1
 
         ttk.Separator(self).grid(row=r, column=0, columnspan=3, sticky="ew", pady=(12, 8)); r += 1
-        ttk.Label(self, text="3.  Export for printing, repaired by Windows.").grid(
+        ttk.Label(self, text="3.  Экспорт для печати с исправлением сетки средствами Windows.").grid(
             row=r, column=0, columnspan=3, sticky="w"); r += 1
         exp = ttk.Frame(self)
         exp.grid(row=r, column=0, columnspan=3, sticky="w", pady=(6, 0)); r += 1
-        self.b_export = ttk.Button(exp, text="Export repaired 3MF", command=self.export)
+        self.b_export = ttk.Button(exp, text="Экспорт исправленного 3MF", command=self.export)
         self.b_export.grid(row=0, column=0, sticky="w")
-        Tip(self.b_export, "Saves the selected body (or every body, if nothing is selected)\n"
-                           "as 3MF and runs Windows' model repair on it, the same repair\n"
-                           "3D Builder and the slicers' \"Fix model\" use: holes closed,\n"
-                           "flipped and crossing triangles fixed. Your design in SolidCraft\n"
-                           "is not changed. Saved to the output folder of the STL tab.")
-        sl = ttk.Checkbutton(exp, text="Open in slicer", variable=var("open_slicer", True, tk.BooleanVar))
+        Tip(self.b_export, "Сохраняет выбранное тело (или все тела, если ничего не выбрано)\n"
+                           "в формат 3MF и запускает встроенное восстановление моделей Windows\n"
+                           "(как в 3D Builder и функции «Исправить модель» в слайсерах):\n"
+                           "закрывает дыры, чинит вывернутые и пересекающиеся треугольники.\n"
+                           "Проект в SolidCraft не меняется. Сохраняется в папку со вкладки STL.")
+        sl = ttk.Checkbutton(exp, text="Открыть в слайсере", variable=var("open_slicer", True, tk.BooleanVar))
         sl.grid(row=0, column=1, sticky="w", padx=(12, 0))
-        Tip(sl, "After the export, opens the 3MF in the program Windows opens\n"
-                ".3mf files with, usually your slicer.")
-        top = ttk.Checkbutton(self, text="Keep this window on top", variable=var("ontop", True, tk.BooleanVar),
+        Tip(sl, "После экспорта сразу открывает файл 3MF в программе, назначенной\n"
+                "в Windows для файлов .3mf (обычно это ваш слайсер).")
+        top = ttk.Checkbutton(self, text="Поверх всех окон", variable=var("ontop", True, tk.BooleanVar),
                               command=lambda: root.attributes("-topmost", self.v["ontop"].get()))
         top.grid(row=r, column=0, columnspan=3, sticky="w", pady=(12, 0))
-        Tip(top, "Keeps this window above SolidCraft, so you can select faces\n"
-                 "there and add threads here without switching windows.")
+        Tip(top, "Удерживает это окно поверх SolidCraft, чтобы вы могли\n"
+                 "выбирать грани и нарезать резьбу, не переключаясь между окнами.")
         root.attributes("-topmost", True)
         self._focus_key = None
         self._on_standard()
@@ -747,9 +747,9 @@ class FaceTab(ttk.Frame):
         try:
             x = float(s)
         except ValueError:
-            raise ValueError("Height must be a percentage, like 80%") from None
+            raise ValueError("Высота профиля должна быть указана в процентах, например 80%") from None
         if not 50 <= x <= 100:
-            raise ValueError("Height must be between 50% and 100%")
+            raise ValueError("Высота профиля должна быть от 50% до 100%")
         return x / 100
 
     SIZE_RE = re.compile(r"^\s*M?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*$", re.IGNORECASE)
@@ -763,10 +763,10 @@ class FaceTab(ttk.Frame):
                 return table[name]
         m = self.SIZE_RE.match(name)
         if not m:
-            raise ValueError("Size must be one from the list, or typed like M9x1.5")
+            raise ValueError("Выберите размер из списка или введите в формате M9x1.5")
         d, p = (float(g.replace(",", ".")) for g in m.groups())
         if d <= 0 or p <= 0 or p >= d:
-            raise ValueError("Size needs a diameter larger than the pitch, like M9x1.5")
+            raise ValueError("Диаметр должен быть больше шага, например M9x1.5")
         return d, p
 
     def _redraw(self, key=None):
@@ -790,14 +790,7 @@ class FaceTab(ttk.Frame):
         self.v["size"].set(min(table, key=lambda n: abs(table[n][0] - d)))
 
     def _pick_size(self, d, p, face_d=None, internal=False):
-        """Select the size for the face SolidCraft measured.
-
-        With the 3D-printed standard the pitch of the current size is kept: a
-        shaft gets its own diameter, and so does a hole of a whole millimetre
-        (a Ø14 hole is M14, so it takes a bolt made from a Ø14 shaft); any
-        other hole is a tap drill and gets the diameter whose tap drill
-        (diameter - pitch) it is. Otherwise the standard size matching
-        SolidCraft's fit (d, p), if there is one."""
+        """Select the size for the face SolidCraft measured."""
         if self.v["standard"].get() == tg.PRINTED and face_d:
             try:
                 pitch = self._size()[1]
@@ -808,7 +801,6 @@ class FaceTab(ttk.Frame):
             names = [f"M{round(face_d)}x{pitch:g}"]
             if internal:
                 tap = f"M{round(face_d + pitch)}x{pitch:g}"
-                # a whole-millimetre hole is its own size, if the pitch is offered on it
                 names = names + [tap] if abs(face_d - round(face_d)) < 0.05 else [tap]
             for name in names:
                 if name in tg.PRINTED_METRIC:
@@ -830,9 +822,9 @@ class FaceTab(ttk.Frame):
         try:
             x = float(s)
         except ValueError:
-            raise ValueError(f"{label} must be a number") from None
+            raise ValueError(f"Поле «{label}» должно быть числом") from None
         if x <= 0:
-            raise ValueError(f"{label} must be more than 0")
+            raise ValueError(f"Поле «{label}» должно быть больше 0")
         return x
 
     def _tolerance(self):
@@ -843,9 +835,9 @@ class FaceTab(ttk.Frame):
         try:
             x = float(s)
         except ValueError:
-            raise ValueError("Tolerance must be a class like O.2 or a number in mm") from None
+            raise ValueError("Допуск должен быть классом вроде O.2 или числом в мм") from None
         if x < 0:
-            raise ValueError("Tolerance can't be negative")
+            raise ValueError("Допуск не может быть отрицательным")
         return x
 
     def _bg(self, label, fn, done):
@@ -882,11 +874,11 @@ class FaceTab(ttk.Frame):
 
     @staticmethod
     def _describe(info):
-        kind = "Hole" if info["internal"] else "Shaft"
+        kind = "Отверстие" if info["internal"] else "Вал"
         length = abs(info["end"] - info["start"])  # start and end run along the axis, either way
-        size = f"Ø{info['face_diameter']:.4g} mm, " if info.get("face_diameter") else ""
-        return (f"{kind} on {info['body']}: {size}{length:g} mm long "
-                f"(ISO would be {info['designation']}).")
+        size = f"Ø{info['face_diameter']:.4g} мм, " if info.get("face_diameter") else ""
+        return (f"{kind} на {info['body']}: {size}длина {length:g} мм "
+                f"(по ISO это {info['designation']}).")
 
     def _hint(self, info):
         """For a hole: the drill the chosen thread wants (diameter - pitch)."""
@@ -901,9 +893,9 @@ class FaceTab(ttk.Frame):
         # near the tap drill, or at the nominal size, which SolidCraft narrows itself
         if abs(have - want) < 0.3 or abs(have - d) < 0.3:
             return ""
-        return (f" Tip: for {self.v['size'].get() or 'this thread'} the hole should be "
-                f"about Ø{want:g} mm; it is Ø{have:.4g} mm"
-                + (", so the thread will be shallow." if have > want else "."))
+        return (f" Подсказка: для резьбы {self.v['size'].get() or 'этого размера'} отверстие должно быть "
+                f"около Ø{want:g} мм; сейчас оно Ø{have:.4g} мм"
+                + (", поэтому профиль витков будет неполным." if have > want else "."))
 
     def use_face(self):
         def fn(c):
@@ -919,19 +911,19 @@ class FaceTab(ttk.Frame):
             self.face_lbl.configure(text=self._describe(info) + self._hint(info), foreground="")
             self.status.configure(text="")
 
-        self._bg("Reading the selection…", fn, done)
+        self._bg("Чтение выбранной грани…", fn, done)
 
     def add(self):
         try:
             d, p = self._size()
             offset = self._tolerance()
             height = self._height()
-            length = self._num("length", "Length", optional=True)
+            length = self._num("length", "Длина", optional=True)
         except ValueError as e:
             self.status.configure(text=str(e), foreground=PAL["err"])
             return
         if offset > p / 2:
-            self.status.configure(text=f"Tolerance can be at most {p / 2:g} mm for this pitch.",
+            self.status.configure(text=f"Допуск для этого шага не может превышать {p / 2:g} мм.",
                                   foreground=PAL["err"])
             return
 
@@ -954,17 +946,17 @@ class FaceTab(ttk.Frame):
         def done(res):
             self.face = None  # the thread replaced that face
             self.face_lbl.configure(text=self._describe(res["info"]), foreground="")
-            how = f"cut as {res['designation']}"
+            how = f"нарезана как {res['designation']}"
             if res.get("surface"):
-                kind = "hole" if res["info"]["internal"] else "shaft"
-                how += f", {kind} set to Ø{res['surface']:.3g} mm first"
-            undo = "Ctrl+Z twice" if res.get("steps", 1) > 1 else "Ctrl+Z"
+                kind = "отверстие" if res["info"]["internal"] else "вал"
+                how += f", диаметр ({kind}) предварительно изменён на Ø{res['surface']:.3g} мм"
+            undo = "дважды Ctrl+Z" if res.get("steps", 1) > 1 else "Ctrl+Z"
             self.status.configure(
-                text=f"Added “{res['name']}” ({how}). Undo with {undo} in SolidCraft. "
-                     "Select another face to add more.",
+                text=f"Добавлено «{res['name']}» ({how}). Для отмены нажмите {undo} в SolidCraft. "
+                     "Выберите другую грань, чтобы продолжить.",
                 foreground=PAL["ok"])
 
-        self._bg("Cutting the thread… (a few seconds)", fn, done)
+        self._bg("Нарезка резьбы… (несколько секунд)", fn, done)
 
     def export(self):
         out_dir = tg.load_settings().get("out_dir") or DEFAULT_OUT
@@ -994,26 +986,26 @@ class FaceTab(ttk.Frame):
 
         def done(res):
             b, a = res["before"], res["after"]
-            what = ", ".join(res["bodies"]) if res["bodies"] else "all bodies"
+            what = ", ".join(res["bodies"]) if res["bodies"] else "все тела"
             if b["problems"]:
-                fixed = (f"{b['problems']} problem(s) found "
-                         f"({b['open_edges']} open, {b['flipped_edges']} flipped, "
-                         f"{b['non_manifold_edges']} non-manifold edges), {a['problems']} left")
+                fixed = (f"найдено проблем: {b['problems']} "
+                         f"(открытых рёбер: {b['open_edges']}, вывернутых: {b['flipped_edges']}, "
+                         f"неманифолдных: {b['non_manifold_edges']}), осталось: {a['problems']}")
             else:
-                fixed = "no holes or flipped faces found"
+                fixed = "дыр и вывернутых полигонов не найдено"
             cleaned = res["windows"]["triangles_before"] - res["windows"]["triangles_after"]
             if cleaned:
-                fixed += f"; Windows cleaned up {cleaned:,} triangles"
+                fixed += f"; Windows очистила треугольников: {cleaned:,}"
             self.status.configure(
-                text=f"Exported {what} to {os.path.basename(res['path'])}: {fixed}.",
+                text=f"Экспортировано ({what}) в {os.path.basename(res['path'])}: {fixed}.",
                 foreground=PAL["err"] if a["problems"] else PAL["ok"])
             if open_slicer and sys.platform == "win32":
                 try:
                     os.startfile(res["path"])  # the app 3MF files open with, usually the slicer
                 except OSError as e:
-                    self.status.configure(text=self.status.cget("text") + f" (couldn't open it: {e})")
+                    self.status.configure(text=self.status.cget("text") + f" (не удалось открыть файл: {e})")
 
-        self._bg("Exporting and repairing… (can take a little while)", fn, done)
+        self._bg("Экспорт и восстановление… (может занять некоторое время)", fn, done)
 
 
 def run_gui():
@@ -1025,7 +1017,7 @@ def run_gui():
             pass
     root = tk.Tk()
     theme.apply(root)  # dark or light, as SolidCraft (or Windows) is
-    root.title(f"SolidCraft Thread Generator {tg.__version__}")
+    root.title(f"Генератор резьбы SolidCraft {tg.__version__}")
     icon = os.path.join(HERE, "icon.ico")
     if os.path.isfile(icon):
         try:
@@ -1038,8 +1030,8 @@ def run_gui():
     tabs.grid(sticky="nsew")
     face = FaceTab(root, tabs)
     parts = App(root, tabs)
-    tabs.add(face, text="Thread a face in SolidCraft")
-    tabs.add(parts, text="Make parts (STL)")
+    tabs.add(face, text="Нарезать резьбу в SolidCraft")
+    tabs.add(parts, text="Создать детали (STL)")
     # window size per tab: the face panel opens small, beside SolidCraft
     root.update_idletasks()
     sizes = {0: f"{face.winfo_reqwidth() + 40}x{face.winfo_reqheight() + 70}"}
