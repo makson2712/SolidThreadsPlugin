@@ -1,8 +1,8 @@
-"""Writes release/ThreadGenerator-<version>-windows.zip from dist/ThreadGenerator.exe.
+"""Создаёт release/ThreadGenerator-<version>-windows.zip из dist/ThreadGenerator.exe.
 
-This is the standalone window (STL bolts, nuts, rods and cutters, repaired 3MF export, and
-threads on a face through SolidCraft's control channel). The SolidCraft plugin is built
-separately, by plugin/build.sh, into release/thread-generator-<version>.zip.
+Это отдельное окно (болты, гайки, шпильки и метчики в STL, экспорт 3MF с восстановлением
+и резьба на грани через канал управления SolidCraft). Плагин SolidCraft собирается
+отдельно, с помощью plugin/build.sh, в release/thread-generator-<version>.zip.
 """
 import os
 import zipfile
