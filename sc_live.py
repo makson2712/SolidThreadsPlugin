@@ -1,8 +1,8 @@
-"""Talks to a running SolidCraft through its local control channel.
+"""Общается с запущенным SolidCraft через его локальный канал управления.
 
-SolidCraft (0.22+) listens on 127.0.0.1 and writes the port and a token to
-%LOCALAPPDATA%\\SolidCraft\\control (docs/control-protocol.md). Requests are one
-JSON line each: {"id", "method", "params", "token"?}; replies are one line.
+SolidCraft (0.22+) слушает на 127.0.0.1 и записывает порт и токен в
+%LOCALAPPDATA%\\SolidCraft\\control (docs/control-protocol.md). Запросы — по одной
+JSON-строке: {"id", "method", "params", "token"?}; ответы — одной строкой.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def _read(path: str) -> str | None:
 
 
 def candidate_ports() -> list[int]:
-    """Ports of SolidCraft windows that have a token file, the current one first."""
+    """Порты окон SolidCraft, у которых есть файл токена, текущий первым."""
     d = control_dir()
     if not d or not os.path.isdir(d):
         return []
@@ -54,8 +54,8 @@ class NotRunning(RuntimeError):
 
 
 class Client:
-    # A modeled thread or a 3MF export of a big design can take minutes; the timeout is how
-    # long one reply may take, not the whole session.
+    # Моделирование резьбы или экспорт 3MF большой модели может занять минуты; таймаут — это
+    # сколько может занять один ответ, а не вся сессия.
     def __init__(self, port: int | None = None, token: str | None = None, timeout: float = 600):
         self.sock = None
         self.file = None
@@ -120,11 +120,11 @@ class Client:
 
 
 # --------------------------------------------------------------------------
-# Threads on the selected face
+# Резьба на выбранной грани
 # --------------------------------------------------------------------------
 
 def selected_face(c: Client) -> dict:
-    """The face selected in SolidCraft: {body, index, point}."""
+    """Грань, выбранная в SolidCraft: {body, index, point}."""
     sel = c.call("ui.selection") or {}
     faces = [s for s in sel.get("selection") or [] if s.get("type") == "face"]
     if not faces:
@@ -135,11 +135,11 @@ def selected_face(c: Client) -> dict:
 
 
 def probe_face(c: Client, face: dict) -> dict:
-    """Ask SolidCraft what thread fits the face, leaving the design untouched.
+    """Спрашивает SolidCraft, какая резьба подходит к грани, не трогая проект.
 
-    Adds a cosmetic thread inside a checkpoint and goes back to it, undo history
-    included. Returns SolidCraft's thread info: internal, designation,
-    major_diameter, pitch, start, end, body."""
+    Добавляет косметическую резьбу внутри контрольной точки и возвращается к ней,
+    включая историю отмены. Возвращает информацию о резьбе от SolidCraft: internal,
+    designation, major_diameter, pitch, start, end, body."""
     cp = c.execute("edit.checkpoint")["checkpoint"]
     try:
         res = c.execute("solid.thread", {"face": face["point"]})
@@ -147,7 +147,7 @@ def probe_face(c: Client, face: dict) -> dict:
         raise RuntimeError(f"That face can't take a thread: {e}") from None
     finally:
         c.execute("edit.restore_checkpoint", {"checkpoint": cp})
-        # going back clears the selection: select the face again
+        # возврат сбрасывает выбор: снова выбираем грань
         if face.get("body") is not None and face.get("index") is not None:
             try:
                 c.execute("select.set", {"items": [{"type": "face", "body": face["body"],
@@ -162,7 +162,7 @@ def probe_face(c: Client, face: dict) -> dict:
 
 
 def face_diameter(c: Client, face: dict) -> float | None:
-    """The diameter of the selected cylindrical face, or None if it can't be read."""
+    """Диаметр выбранной цилиндрической грани или None, если его нельзя прочитать."""
     if face.get("body") is None or face.get("index") is None:
         return None
     try:
@@ -180,132 +180,29 @@ def designation(diameter: float, pitch: float) -> str:
 
 
 def tolerance_class(offset: float) -> str:
-    """CustomThreads' name for a diameter offset: 0.2 -> "O.2", 0.15 -> "O.15"."""
+    """Имя класса допуска в CustomThreads: 0.2 -> "O.2", 0.15 -> "O.15"."""
     s = f"{round(offset, 3):g}"
     if s == "0":
         return "O.0"
     return "O." + s[2:] if s.startswith("0.") else f"O+{s}"
 
 
-# The ISO basic thread height (5H/8, radial) as a fraction of the pitch. SolidCraft
-# cuts an external thread's root this deep below its major diameter; an internal
-# thread's teeth reach in as far as the hole lets them.
+# Высота базового профиля ISO (5H/8, радиальная) как доля шага. SolidCraft
+# прорезает впадину наружной резьбы на эту глубину ниже её наружного диаметра;
+# зубья внутренней резьбы проникают так глубоко, насколько позволяет отверстие.
 ISO_HEIGHT = 0.54127
 
 
 def thread_geometry(diameter: float, pitch: float, offset: float, internal: bool,
                     height: float = 1.0) -> dict:
-    """The diameters a thread is cut at.
+    """Диаметры, на которых нарезается резьба.
 
-    `designation`: what SolidCraft cuts (the nominal diameter, `offset` looser).
-    `surface`: the diameter the shaft or hole is set to first, or None to leave the
-    face as it is. A shaft always goes to the thread's (looser) diameter, less the
-    trimmed tips: SolidCraft refuses a modeled thread on a shaft thicker than the
-    thread. A hole is opened up only for lower teeth (`height` below 1).
-    A lower thread flattens the tops of the teeth only, on both parts, so the
-    flanks stay where a full thread has them and a bolt and nut of the same
-    height still fit; they engage over less depth."""
-    h0 = ISO_HEIGHT * pitch
-    trim = (1.0 - height) * h0
-    if internal:
-        d = diameter + offset
-        surface = d - 2 * h0 + 2 * trim if height < 1.0 else None  # the hole
-    else:
-        d = diameter - offset
-        surface = d - 2 * trim  # the shaft
-    return {"designation": designation(d, pitch), "surface": surface,
-            "tooth": height * h0}
-
-
-def _point_at_radius(info: dict, point, radius: float):
-    """The selected point moved radially (from the thread axis) to `radius`."""
-    a = info["axis"]
-    o = info["axis_point"]
-    n = sum(x * x for x in a) ** 0.5 or 1.0
-    a = [x / n for x in a]
-    v = [p - q for p, q in zip(point, o)]
-    along = sum(x * y for x, y in zip(v, a))
-    foot = [q + along * x for q, x in zip(o, a)]
-    r = [p - f for p, f in zip(point, foot)]
-    rn = sum(x * x for x in r) ** 0.5 or 1.0
-    return [f + radius * x / rn for f, x in zip(foot, r)]
-
-
-def _unique_name(c: Client, base: str) -> str:
-    try:
-        # names only: no body measurements, which take long on a big design
-        doc = c.call("document.inspect", {"timeline": "summary", "bodies": False})
-        taken = {t.get("name") for t in doc.get("timeline") or []}
-    except RuntimeError:
-        taken = set()
-    label, k = base, 2
-    while label in taken:
-        label = f"{base} ({k})"
-        k += 1
-    return label
-
-
-def add_thread(c: Client, face: dict, diameter: float, pitch: float, offset: float,
-               internal: bool, length: float | None = None, height: float = 1.0,
-               info: dict | None = None, modeled: bool = True) -> dict:
-    """Cut a thread into the face, looser by `offset` mm on the diameter.
-
-    As in CustomThreads' tolerance classes (O.0, O.1, O.2, O.4, O.8): an external
-    thread's major, pitch and minor diameters get `offset` smaller, an internal
-    thread's `offset` larger; the pitch stays. With `height` below 1 the face is
-    first offset (a shaft thinner, a hole wider, see thread_geometry) so the
-    teeth come out lower with flat tops. `info` is probe_face's result for the
-    face. Each step is undoable in SolidCraft; the steps are named and, when
-    there are two, grouped in the timeline."""
-    geo = thread_geometry(diameter, pitch, offset, internal, height)
-    if geo["surface"] is None and internal and info and info.get("face_diameter"):
-        # a full-height hole narrower than the teeth reach: SolidCraft refuses to cut it, so
-        # open it up to the thread's minor diameter first
-        minor = diameter + offset - 2 * ISO_HEIGHT * pitch
-        if info["face_diameter"] < minor - 1e-3:
-            geo["surface"] = minor
-    point = face["point"]
-    nominal = f"M{diameter:g}x{pitch:g}"
-    kind = "Internal" if internal else "External"
-    tag = f"{kind} {nominal} {tolerance_class(offset)}" + \
-        (f" {round(height * 100):g}%" if height < 1.0 else "")
-    features = []
-    if geo["surface"] is not None:
-        if not info or not info.get("face_diameter") or not info.get("axis"):
-            raise RuntimeError("Can't read the face's size, so the thread can't be sized.")
-        now = info["face_diameter"]
-        # positive moves the face out of the material: a shaft thicker, a hole narrower
-        dist = (geo["surface"] - now) / 2 * (-1 if internal else 1)
-        if abs(dist) > 1e-4:
-            res = c.execute("solid.offset_face", {"faces": [point], "distance": f"{dist:.4f} mm"})
-            f = (res or {}).get("feature")
-            if f is not None:
-                features.append(f)
-                try:
-                    c.execute("timeline.rename", {"feature": f, "name": _unique_name(
-                        c, f"{'Hole' if internal else 'Shaft'} Ø{geo['surface']:.3g} for {tag}")})
-                except RuntimeError:
-                    pass
-            point = _point_at_radius(info, point, geo["surface"] / 2)
-    params = {"face": point, "designation": geo["designation"], "modeled": modeled}
-    if length:
-        params["length"] = f"{length:g} mm"
-    res = c.execute("solid.thread", params)
-    label = tag
-    feature = (res or {}).get("feature")
-    if feature is not None:
-        features.append(feature)
-        label = _unique_name(c, tag)
-        try:
-            c.execute("timeline.rename", {"feature": feature, "name": label})
-        except RuntimeError:
-            label = (res or {}).get("name") or label  # the thread is in; the name is a convenience
-        if len(features) > 1:
-            try:
-                c.execute("timeline.group", {"name": _unique_name(c, f"Thread {label}"),
-                                             "features": features})
-            except RuntimeError:
-                pass
-    return {"feature": feature, "name": label, "designation": geo["designation"],
-            "surface": geo["surface"], "tooth": geo["tooth"], "steps": len(features),
-            "thread": (res or {}).get("thread")}
+    `designation`: что режет SolidCraft (номинальный диаметр, на `offset` свободнее).
+    `surface`: диаметр, к которому сначала приводится вал или отверстие, или None,
+    чтобы оставить грань как есть. Вал всегда приводится к (более свободному)
+    диаметру резьбы за вычетом срезанных верхушек: SolidCraft отказывается
+    моделировать резьбу на валу толще резьбы. Отверстие расширяется только для
+    низких зубьев (`height` ниже 1). Низкая резьба срезает только верхушки
+    зубьев, на обеих деталях, поэтому фланки остаются там же, где у полной
+    резьбы, и болт и гайка одной высоты по-прежнему подходят; они входят в
+    зацепление
